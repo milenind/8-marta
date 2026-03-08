@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>С 8 Марта, сестрёнка 💐</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Great+Vibes&display=swap" rel="stylesheet">
+
+<link rel="preload" as="audio" href="https://image2url.com/r2/default/files/1772975900663-84e0ade5-060a-40d9-a8df-d14d0da09c7e.mp3">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+
+body{
+font-family:'Playfair Display', serif;
+background: linear-gradient(-45deg,#ffe6f0,#ffb6c1,#ff8fab,#ffd6e8);
+background-size:400% 400%;
+animation:bgFlow 18s ease infinite;
+display:flex;
+justify-content:center;
+align-items:center;
+color:#4a1f36;
+position:relative;
+}
+
+@keyframes bgFlow{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+.bg-heart{
+position:absolute;
+font-size:60px;
+opacity:0.07;
+animation:floatHeart 20s linear infinite;
+pointer-events:none;
+}
+
+@keyframes floatHeart{
+0%{ transform:translateY(100vh) scale(0.8); opacity:0; }
+20%{ opacity:0.1; }
+80%{ opacity:0.1; }
+100%{ transform:translateY(-20vh) scale(1.2); opacity:0; }
+}
+
+.wrapper{
+width:100%;
+max-width:900px;
+height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px;
+text-align:center;
+position:relative;
+z-index:2;
+}
+
+.screen{transition:all .8s ease;}
+.hidden{opacity:0;transform:translateY(30px);pointer-events:none;position:absolute;}
+
+h1{
+font-family:'Great Vibes', cursive;
+font-size:clamp(42px,6vw,64px);
+margin-bottom:10px;
+}
+
+#storyText{
+font-size:clamp(20px,4vw,26px);
+line-height:1.8;
+min-height:120px;
+}
+
+.romantic-btn{
+padding:16px 40px;
+font-size:clamp(18px,3vw,22px);
+border-radius:60px;
+border:none;
+cursor:pointer;
+color:white;
+background:linear-gradient(45deg,#ff4d88,#ff99cc);
+box-shadow:0 0 25px rgba(255,105,180,0.6);
+animation:heartbeat 2s infinite;
+}
+
+@keyframes heartbeat{
+0%,100%{transform:scale(1);}
+50%{transform:scale(1.06);}
+}
+
+.final-block{
+opacity:0;
+transform:scale(0.9);
+transition:1.2s ease;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+gap:12px;
+max-height:90vh;
+}
+
+.final-block.show{
+opacity:1;
+transform:scale(1);
+}
+
+.final-text{
+font-size:clamp(16px,3.5vw,20px);
+line-height:1.5;
+max-width:500px;
+}
+
+.big-heart{
+font-size:clamp(80px,14vw,120px);
+}
+
+.photo-final img{
+max-height:32vh;
+width:auto;
+border-radius:20px;
+box-shadow:0 10px 30px rgba(0,0,0,0.25);
+border:4px solid white;
+}
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+pointer-events:none;
+z-index:1;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg-heart" style="left:10%; animation-delay:0s;">💗</div>
+<div class="bg-heart" style="left:30%; animation-delay:5s;">💖</div>
+<div class="bg-heart" style="left:55%; animation-delay:10s;">💞</div>
+<div class="bg-heart" style="left:75%; animation-delay:3s;">💓</div>
+
+<canvas id="heartsCanvas"></canvas>
+
+<div class="wrapper">
+
+<div class="screen" id="startScreen">
+<h1>Моей любимой сестрёнке 🌷</h1>
+<button class="romantic-btn" onclick="startStory()">Открыть поздравление 💐</button>
+</div>
+
+<div class="screen hidden" id="storyScreen">
+<div id="storyText"></div>
+</div>
+
+<div class="screen hidden" id="finalScreen">
+<div class="final-block" id="finalBlock">
+
+<h1>С 8 Марта, сестрёнка 💐</h1>
+
+<div class="big-heart">💖</div>
+
+<div class="photo-final">
+<img src="https://i.postimg.cc/jdLgCQtb/IMG-20260308-155316-079.jpg">
+</div>
+
+<div class="final-text">
+Пусть эта весна принесёт много радости,<br>
+тепла и вдохновения.<br>
+Пусть каждый день будет наполнен улыбками
+и хорошим настроением 💐
+</div>
+
+</div>
+</div>
+
+</div>
+
+<audio id="music" preload="auto" loop>
+<source src="https://image2url.com/r2/default/files/1772975900663-84e0ade5-060a-40d9-a8df-d14d0da09c7e.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+const canvas=document.getElementById("heartsCanvas");
+const ctx=canvas.getContext("2d");
+
+function resize(){
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+}
+resize();
+window.addEventListener("resize",resize);
+
+let hearts=[];
+
+function draw(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+hearts.forEach((h,i)=>{
+ctx.save();
+ctx.translate(h.x,h.y);
+ctx.rotate(h.rotation);
+ctx.font=h.size+"px serif";
+ctx.fillText("💖",0,0);
+ctx.restore();
+
+h.x+=h.vx;
+h.y+=h.vy;
+h.rotation+=h.spin;
+h.life-=0.1;
+
+if(h.life<=0){
+hearts.splice(i,1);
+}
+});
+
+requestAnimationFrame(draw);
+}
+draw();
+
+const storyLines=[
+"Весна — это время тепла, света и новых надежд...",
+"В этот день хочется сказать самые тёплые слова...",
+"Пусть каждый день приносит улыбки и хорошее настроение...",
+"Пусть рядом будут люди, которые поддерживают и вдохновляют...",
+"Пусть мечты становятся реальностью, а планы легко воплощаются...",
+"Пусть в жизни будет больше радости, ярких моментов и приятных сюрпризов...",
+"С 8 Марта! Пусть эта весна будет особенно счастливой 💐"
+];
+
+let index=0;
+let charIndex=0;
+let typingSpeed=65;
+let pauseAfterLine=2000;
+
+function startStory(){
+
+document.getElementById("startScreen").classList.add("hidden");
+document.getElementById("storyScreen").classList.remove("hidden");
+
+const music=document.getElementById("music");
+music.volume=1;
+music.play().catch(()=>{});
+
+typeLine();
+}
+
+function typeLine(){
+
+if(index>=storyLines.length){
+setTimeout(showFinal,800);
+return;
+}
+
+const el=document.getElementById("storyText");
+const line=storyLines[index];
+
+if(charIndex<line.length){
+el.innerHTML+=line.charAt(charIndex);
+charIndex++;
+setTimeout(typeLine,typingSpeed);
+}else{
+
+setTimeout(()=>{
+el.innerHTML="";
+charIndex=0;
+index++;
+typeLine();
+},pauseAfterLine);
+
+}
+
+}
+
+function showFinal(){
+
+document.getElementById("storyScreen").classList.add("hidden");
+document.getElementById("finalScreen").classList.remove("hidden");
+
+const finalBlock=document.getElementById("finalBlock");
+
+setTimeout(()=>{
+finalBlock.classList.add("show");
+},200);
+
+setTimeout(fadeMusic,15000);
+setTimeout(()=>explodeFromBlock(finalBlock),20000);
+
+}
+
+function fadeMusic(){
+
+const music=document.getElementById("music");
+
+let fadeOut=setInterval(()=>{
+
+if(music.volume>0.02){
+music.volume-=0.02;
+}else{
+music.volume=0;
+clearInterval(fadeOut);
+}
+
+},150);
+
+}
+
+function explodeFromBlock(element){
+
+const rect=element.getBoundingClientRect();
+
+const centerX=rect.left + rect.width/2;
+const centerY=rect.top + rect.height/2;
+
+element.style.display="none";
+
+for(let i=0;i<100;i++){
+
+const angle=Math.random()*Math.PI*2;
+const speed=14+Math.random()*10;
+
+hearts.push({
+x:centerX,
+y:centerY,
+vx:Math.cos(angle)*speed,
+vy:Math.sin(angle)*speed,
+size:18+Math.random()*16,
+life:1,
+rotation:Math.random()*Math.PI,
+spin:(Math.random()-0.5)*0.3
+});
+
+}
+
+setTimeout(()=>{
+location.reload();
+},2000);
+
+}
+
+</script>
+
+</body>
+</html>
